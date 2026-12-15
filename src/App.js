@@ -11,7 +11,7 @@ import {initializeApp} from "firebase/app";
 import {getDatabase, ref, get} from 'firebase/database';
 import {FIREBASE_CONFIG} from './constants';
 import {buildTeams} from './utils/teams';
-import {resolveNflWeek, computeNewestWeek} from './utils/week';
+import {resolveNflWeek, computeNewestWeek, computeLastCompletedWeek} from './utils/week';
 
 const app = initializeApp(FIREBASE_CONFIG);
 const db = getDatabase(app);
@@ -19,6 +19,8 @@ const db = getDatabase(app);
 function App({sierraId}) {
     const [teams, setTeams] = useState({});
     const [newestWeek, setNewestWeek] = useState(0);
+    // null until loaded; 0 means no week has finished yet
+    const [lastCompletedWeek, setLastCompletedWeek] = useState(null);
     const [allRankings, setAllRankings] = useState([]);
     const [rankingsLoaded, setRankingsLoaded] = useState(false);
     const [scores, setScores] = useState({});
@@ -126,6 +128,7 @@ function App({sierraId}) {
             const [nflWeek, {playoffStart, status}] = await Promise.all([nflWeekPromise, leagueInfoPromise]);
 
             setNewestWeek(computeNewestWeek(nflWeek, playoffStart, status));
+            setLastCompletedWeek(computeLastCompletedWeek(nflWeek, playoffStart, status));
         }
 
         fetchTeams();
@@ -170,7 +173,7 @@ function App({sierraId}) {
     return (
         <AppContext.Provider
             value={{
-                league, newestWeek, teams, allRankings, rankingsLoaded, db, rankingsRef, season, scores, setScores, sierraId,
+                league, newestWeek, lastCompletedWeek, teams, allRankings, rankingsLoaded, db, rankingsRef, season, scores, setScores, sierraId,
                 sierraLeagueIds, sierraLeagueOptions, bracketLeagueOptions, rankingsLeagueOptions
             }}>
             <div className="app">

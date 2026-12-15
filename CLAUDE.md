@@ -27,7 +27,11 @@ This site is intentionally single-league (Sierra League only) — the `?league=`
 
 ### Global state via `AppContext`
 
-`App.js` is the router's root element (see `src/index.js`). It owns nearly all shared state (`teams`, `allRankings`, `scores`, `newestWeek`, `season`, `db`, `rankingsRef`, `league`, `sierraId`) fetched on mount/league-change and exposes it through `AppContext` (`src/contexts/AppContext.js`). Route components consume this via `useContext(AppContext)` instead of fetching independently — check `AppContext` before adding a new fetch in a route.
+`App.js` is the router's root element (see `src/index.js`). It owns nearly all shared state (`teams`, `allRankings`, `scores`, `newestWeek`, `lastCompletedWeek`, `season`, `db`, `rankingsRef`, `league`, `sierraId`) fetched on mount/league-change and exposes it through `AppContext` (`src/contexts/AppContext.js`). Route components consume this via `useContext(AppContext)` instead of fetching independently — check `AppContext` before adding a new fetch in a route.
+
+Two week values come from `src/utils/week.js`, and they differ by one, so pick the right one:
+- `newestWeek` is the live NFL week, capped at the last regular-season week (`playoff_week_start - 1`). It may still be in progress. Rankings and Trades loop `<= newestWeek`.
+- `lastCompletedWeek` is the last *fully played* regular-season week (0 = none yet, `null` = not loaded). Use it for anything built only from finished results, like the Schedules what-if records. Looping `< newestWeek` instead silently drops the final regular-season week once the cap applies.
 
 The bottom nav footer in `App.js` is conditionally rendered only when `league === sierraId`, so anonymous/other leagues get a chromeless view.
 
@@ -56,7 +60,7 @@ Instead, non-trivial calculations get pulled out of components into plain, side-
 - `bracketScoring.js` — scores predicted brackets against real Sleeper brackets (extracted from `BracketResults.js`)
 - `schedules.js` — what-if/strength-of-schedule record math, position sorting (extracted from `Schedules.js`)
 - `trades.js` — trade-week attribution and traded-player point value (extracted from `Trades.js`)
-- `teams.js`, `week.js` — team/roster merging and playoff-week clamping (extracted from `App.js`)
+- `teams.js`, `week.js` — team/roster merging, and playoff-week clamping / last-completed-week (extracted from `App.js`)
 - `leagueHistory.js` — season grouping and `previous_league_id` chain-walking (extracted from `LeaguePicker.js`)
 - `sierraLoader.js` — the `?league=` redirect computation (extracted from `index.js`)
 

@@ -10,7 +10,7 @@ import {
 } from '../utils/schedules';
 
 function Schedules(){
-    const {newestWeek, teams, league, scores, setScores, sierraId} = useContext(AppContext);
+    const {lastCompletedWeek, teams, league, scores, setScores, sierraId} = useContext(AppContext);
     const [leagues, setLeagues] = useState(JSON.parse(localStorage.getItem('leagues')) || {});
     const [isInvalidLeague, setIsInvalidLeague] = useState(false);
     const [positionSort, setPositionSort] = useState('QB');
@@ -38,14 +38,14 @@ function Schedules(){
     const [whatIfScores, setWhatIfScores] = useState({});
 
     useEffect(() => {
-        if(!newestWeek || !Object.keys(teams).length){
+        if(!lastCompletedWeek || !Object.keys(teams).length){
             return;
         }
 
         async function fetchScores(){
             const weeks = [];
             let i = 1;
-            while (i < newestWeek) {
+            while (i <= lastCompletedWeek) {
                 weeks.push(i);
                 i++;
             }
@@ -110,15 +110,15 @@ function Schedules(){
         }
 
         fetchScores();
-    }, [newestWeek, teams, league, setScores]);
+    }, [lastCompletedWeek, teams, league, setScores]);
 
     useEffect(() => {
-        if(!leagueInfo?.total_rosters || !scoresCoverWeeks(scores, newestWeek)){
+        if(!leagueInfo?.total_rosters || !scoresCoverWeeks(scores, lastCompletedWeek)){
             return;
         }
 
-        setWhatIfScores(computeWhatIfScores(scores, newestWeek, leagueInfo.total_rosters));
-    }, [scores, newestWeek, leagueInfo]);
+        setWhatIfScores(computeWhatIfScores(scores, lastCompletedWeek, leagueInfo.total_rosters));
+    }, [scores, lastCompletedWeek, leagueInfo]);
 
     useEffect(() => {
         if(!league){
@@ -183,7 +183,7 @@ function Schedules(){
         </>);
     }
 
-    if(newestWeek === 1){
+    if(lastCompletedWeek === 0){
         return (<div>
             <h1 style={{marginBottom: 0}}>Schedules</h1>
             <LeaguePicker basePath="schedules" league={league} leagues={leagues}/>

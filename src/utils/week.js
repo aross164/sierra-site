@@ -16,3 +16,15 @@ export function computeNewestWeek(nflWeek, playoffStart, status){
     const effectiveNflWeek = status === 'complete' ? 18 : nflWeek;
     return effectiveNflWeek > playoffStart - 1 ? playoffStart - 1 : effectiveNflWeek;
 }
+
+// The last regular-season week whose games are fully played, for pages that only want
+// finished results (Schedules). The live NFL week is still in progress, so it's the week
+// before that - but never past the last regular-season week, and a completed league counts
+// every regular-season week as done. 0 means nothing has finished yet (preseason/week 1).
+export function computeLastCompletedWeek(nflWeek, playoffStart, status){
+    const lastRegularSeasonWeek = playoffStart - 1;
+    if(status === 'complete'){
+        return lastRegularSeasonWeek;
+    }
+    return Math.min(nflWeek - 1, lastRegularSeasonWeek);
+}

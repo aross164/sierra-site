@@ -1,11 +1,11 @@
 // "What if every team played every other team's schedule" record, computed by replaying
 // each week's actual points-for against each *other* team's actual points-against.
-export function getRecord(scores, newestWeek, rowRosterId, columnRosterId){
+export function getRecord(scores, lastCompletedWeek, rowRosterId, columnRosterId){
     let i = 1;
     let wins = 0;
     let losses = 0;
     let ties = 0;
-    while (i < newestWeek) {
+    while (i <= lastCompletedWeek) {
         const forPoints = scores[rowRosterId][i].pf;
         // column's points against unless it's the row user, then it's points for
         const againstPoints = parseInt(scores[columnRosterId][i].opponent) !== parseInt(rowRosterId) ? scores[columnRosterId][i].pa : scores[columnRosterId][i].pf;
@@ -24,18 +24,19 @@ export function getRecord(scores, newestWeek, rowRosterId, columnRosterId){
     return {wins, losses, ties};
 }
 
-// Schedules.js's own `scores` fetch and the app-level `newestWeek` are populated by
+// Schedules.js's own `scores` fetch and the app-level `lastCompletedWeek` are populated by
 // separate async effects that can settle out of order (e.g. switching leagues quickly) - so
-// `scores` may not yet cover every week `newestWeek` expects. Checked before computeWhatIfScores
-// runs, since getRecord assumes every roster has an entry for every week < newestWeek.
-export function scoresCoverWeeks(scores, newestWeek){
+// `scores` may not yet cover every week `lastCompletedWeek` expects. Checked before
+// computeWhatIfScores runs, since getRecord assumes every roster has an entry for every
+// week <= lastCompletedWeek.
+export function scoresCoverWeeks(scores, lastCompletedWeek){
     const rosterScores = Object.values(scores);
     if(!rosterScores.length){
         return false;
     }
 
     return rosterScores.every(teamScores => {
-        for(let week = 1; week < newestWeek; week++){
+        for(let week = 1; week <= lastCompletedWeek; week++){
             if(!teamScores[week]){
                 return false;
             }
@@ -47,18 +48,18 @@ export function scoresCoverWeeks(scores, newestWeek){
 // Builds the "Grid" (head-to-head what-if records), "True Records" (average record across
 // every other team's schedule), and "Hardest Schedules" (average record playing this team's
 // own schedule) tables in one pass.
-export function computeWhatIfScores(scores, newestWeek, totalRosters){
+export function computeWhatIfScores(scores, lastCompletedWeek, totalRosters){
     const newWhatIfScores = {};
     Object.keys(scores).forEach(rowRosterId => {
         newWhatIfScores[rowRosterId] = {};
-        newWhatIfScores[rowRosterId].actualWins = getRecord(scores, newestWeek, rowRosterId, rowRosterId).wins;
+        newWhatIfScores[rowRosterId].actualWins = getRecord(scores, lastCompletedWeek, rowRosterId, rowRosterId).wins;
         newWhatIfScores[rowRosterId].records = {};
 
         let totalWins = 0;
         let totalLosses = 0;
         let totalTies = 0;
         Object.keys(scores).forEach(columnRosterId => {
-            const {wins, losses, ties} = getRecord(scores, newestWeek, rowRosterId, columnRosterId);
+            const {wins, losses, ties} = getRecord(scores, lastCompletedWeek, rowRosterId, columnRosterId);
             newWhatIfScores[rowRosterId].records[columnRosterId] = {wins, losses, ties};
 
             totalWins += wins;
