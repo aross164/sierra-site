@@ -5,7 +5,7 @@ import {
     computeWhatIfScores,
     scoresCoverWeeks,
     sortPositions,
-    defaultPositionForStarterIndex,
+    positionForRosterSlot,
     normalizePosition
 } from '../utils/schedules';
 
@@ -62,6 +62,9 @@ function Schedules(){
 
             const playerPositions = {};
 
+            const leagueResponse = await fetch(`https://api.sleeper.app/v1/league/${league}`);
+            const {roster_positions: rosterPositions = []} = await leagueResponse.json();
+
             await Promise.all(weeks.map(async week => {
                 const response = await fetch(`https://api.sleeper.app/v1/league/${league}/matchups/${week}`);
                 const weekInfo = await response.json();
@@ -78,7 +81,7 @@ function Schedules(){
                         let position = playerPositions[starter];
 
                         if(!position){
-                            position = defaultPositionForStarterIndex(index);
+                            position = positionForRosterSlot(rosterPositions[index]);
 
                             if(!position){
                                 const playerResponse = await fetch(`https://api.sleeper.com/players/nfl/${starter}`);

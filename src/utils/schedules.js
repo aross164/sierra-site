@@ -110,30 +110,14 @@ export function sortPositions(positions){
     });
 }
 
-// Sleeper's matchup `starters` array is positional (slot 0 is always the starting QB, etc.)
-// for the "skill" slots; anything past slot 9 (or a slot without a fixed position, like most
-// leagues' flex spots) needs a real player lookup instead. Returns null when the slot index
-// alone doesn't determine the position.
-export function defaultPositionForStarterIndex(index){
-    if(index === 0){
-        return 'QB';
-    }
-    if([1, 2].includes(index)){
-        return 'RB';
-    }
-    if([3, 4].includes(index)){
-        return 'WR';
-    }
-    if(index === 5){
-        return 'TE';
-    }
-    if(index === 8){
-        return 'K';
-    }
-    if(index === 9){
-        return 'DEF';
-    }
-    return null;
+// Sleeper's matchup `starters` array lines up 1:1 with the league's `roster_positions`
+// (minus bench/IR slots), so a fixed slot like 'WR' tells us the starter's position without a
+// player lookup. Flex-style slots (FLEX, SUPER_FLEX, REC_FLEX, IDP_FLEX, ...) can hold several
+// positions, so those return null and need a real player lookup.
+const FIXED_SLOT_POSITIONS = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'];
+
+export function positionForRosterSlot(slot){
+    return FIXED_SLOT_POSITIONS.includes(slot) ? slot : null;
 }
 
 // Any position outside the standard fantasy set (e.g. a flex slot's actual player position)

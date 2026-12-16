@@ -1,4 +1,4 @@
-import {getRecord, computeWhatIfScores, scoresCoverWeeks, sortPositions, defaultPositionForStarterIndex, normalizePosition} from './schedules';
+import {getRecord, computeWhatIfScores, scoresCoverWeeks, sortPositions, positionForRosterSlot, normalizePosition} from './schedules';
 
 // scores[rosterId][week] = {pf, pa, opponent}. lastCompletedWeek is inclusive in getRecord's
 // loop (weeks 1..lastCompletedWeek have been played), matching how Schedules.js calls it.
@@ -134,21 +134,17 @@ describe('sortPositions', () => {
     });
 });
 
-describe('defaultPositionForStarterIndex', () => {
-    test('maps the standard skill-position slots by index', () => {
-        expect(defaultPositionForStarterIndex(0)).toBe('QB');
-        expect(defaultPositionForStarterIndex(1)).toBe('RB');
-        expect(defaultPositionForStarterIndex(2)).toBe('RB');
-        expect(defaultPositionForStarterIndex(3)).toBe('WR');
-        expect(defaultPositionForStarterIndex(4)).toBe('WR');
-        expect(defaultPositionForStarterIndex(5)).toBe('TE');
-        expect(defaultPositionForStarterIndex(8)).toBe('K');
-        expect(defaultPositionForStarterIndex(9)).toBe('DEF');
+describe('positionForRosterSlot', () => {
+    test('maps fixed-position slots to their position', () => {
+        ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB'].forEach(slot => {
+            expect(positionForRosterSlot(slot)).toBe(slot);
+        });
     });
 
-    test('returns null for flex/bench slots that need a real player lookup', () => {
-        expect(defaultPositionForStarterIndex(6)).toBeNull();
-        expect(defaultPositionForStarterIndex(7)).toBeNull();
+    test('returns null for flex slots that need a real player lookup', () => {
+        ['FLEX', 'SUPER_FLEX', 'REC_FLEX', 'WRRB_FLEX', 'IDP_FLEX', undefined].forEach(slot => {
+            expect(positionForRosterSlot(slot)).toBeNull();
+        });
     });
 });
 
